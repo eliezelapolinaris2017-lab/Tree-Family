@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Árbol de Vida — Demo Visual</title>
+
+  <style>
+    :root{
+      --bg:#F4F1EC;
+      --text:#2B2B2B;
+      --muted:rgba(43,43,43,.65);
+      --olive:#2E3A2F;
+      --gold:#C9A86A;
+      --card:rgba(255,255,255,.72);
+      --stroke:rgba(43,43,43,.10);
+      --shadow:0 18px 40px rgba(0,0,0,.12);
+      --radius:18px;
+      --radius2:14px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(201,168,106,.18), transparent 60%),
+        radial-gradient(900px 500px at 90% 20%, rgba(46,58,47,.14), transparent 55%),
+        linear-gradient(180deg, #fff, var(--bg));
+      overflow:hidden;
+    }
+
+    /* ====== Layout ====== */
+    .app{
+      height:100%;
+      display:grid;
+      grid-template-rows: 70px 1fr;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 18px;
+      border-bottom:1px solid var(--stroke);
+      background:rgba(255,255,255,.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      min-width:240px;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(201,168,106,.9), rgba(201,168,106,.15)),
+        radial-gradient(circle at 70% 70%, rgba(46,58,47,.85), rgba(46,58,47,.12));
+      border:1px solid rgba(43,43,43,.10);
+      box-shadow: 0 10px 20px rgba(0,0,0,.08);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-30%;
+      background: conic-gradient(from 180deg, rgba(201,168,106,.0), rgba(201,168,106,.25), rgba(46,58,47,.0));
+      animation: spin 9s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .brand h1{
+      font-size:15px; margin:0; letter-spacing:.4px;
+    }
+    .brand p{
+      margin:2px 0 0; font-size:12px; color:var(--muted);
+    }
+
+    .actions{
+      display:flex; gap:10px; align-items:center;
+    }
+
+    .btn{
+      border:1px solid rgba(43,43,43,.14);
+      background:rgba(255,255,255,.75);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      font-size:13px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .18s ease, border-color .18s ease;
+      user-select:none;
+    }
+    .btn:hover{ box-shadow: 0 12px 28px rgba(0,0,0,.10); border-color:rgba(201,168,106,.65); }
+    .btn:active{ transform:scale(.98); }
+    .btn.primary{
+      background: linear-gradient(180deg, rgba(201,168,106,.95), rgba(201,168,106,.70));
+      border-color: rgba(201,168,106,.75);
+      color:#1a1a1a;
+    }
+
+    .chip{
+      font-size:12px;
+      color:var(--olive);
+      background: rgba(46,58,47,.08);
+      border:1px solid rgba(46,58,47,.14);
+      padding:8px 10px;
+      border-radius:999px;
+    }
+
+    main{
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      height:100%;
+      overflow:hidden;
+    }
+
+    /* ====== Left panel (Home / Modules) ====== */
+    .side{
+      padding:18px;
+      border-right:1px solid var(--stroke);
+      background: rgba(255,255,255,.35);
+      backdrop-filter: blur(10px);
+      overflow:auto;
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid rgba(43,43,43,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+
+    .hero{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .hero .treeMark{
+      width:64px;height:64px;border-radius:20px;
+      background:
+        radial-gradient(circle at 35% 25%, rgba(201,168,106,.95), rgba(201,168,106,.15)),
+        radial-gradient(circle at 65% 75%, rgba(46,58,47,.9), rgba(46,58,47,.12));
+      border:1px solid rgba(43,43,43,.10);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero .treeMark:after{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(10px 10px at 50% 30%, rgba(255,255,255,.85), transparent 70%),
+        radial-gradient(14px 14px at 32% 45%, rgba(255,255,255,.70), transparent 70%),
+        radial-gradient(16px 16px at 68% 52%, rgba(255,255,255,.65), transparent 70%),
+        radial-gradient(12px 12px at 44% 66%, rgba(255,255,255,.6), transparent 70%);
+      opacity:.55;
+      filter: blur(.2px);
+    }
+
+    .hero h2{margin:0;font-size:16px}
+    .hero small{display:block;margin-top:6px;color:var(--muted);line-height:1.35}
+
+    .gridBtns{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+
+    .module{
+      border-radius: 16px;
+      padding:12px;
+      border:1px solid rgba(43,43,43,.10);
+      background: rgba(255,255,255,.70);
+      cursor:pointer;
+      transition:.18s ease;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-height:70px;
+    }
+    .module:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0,0,0,.10);
+      border-color: rgba(201,168,106,.65);
+    }
+    .module .t{font-weight:650;font-size:13px}
+    .module .d{font-size:12px;color:var(--muted);line-height:1.25}
+
+    .sep{height:12px}
+
+    .hint{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono";
+      background: rgba(46,58,47,.10);
+      border:1px solid rgba(46,58,47,.14);
+      padding:2px 6px;
+      border-radius: 8px;
+      color:var(--olive);
+      font-size:11px;
+    }
+
+    /* ====== Canvas (Tree) ====== */
+    .canvasWrap{
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 420px at 35% 30%, rgba(201,168,106,.14), transparent 65%),
+        radial-gradient(820px 520px at 70% 60%, rgba(46,58,47,.10), transparent 65%);
+    }
+
+    .canvasTopbar{
+      position:absolute;
+      left:14px; right:14px; top:14px;
+      display:flex; justify-content:space-between; align-items:center;
+      pointer-events:none;
+      gap:10px;
+      z-index:5;
+    }
+    .canvasTopbar .left, .canvasTopbar .right{display:flex; gap:10px; align-items:center}
+    .canvasTopbar .btn{ pointer-events:auto; }
+    .canvasTopbar .pill{
+      pointer-events:auto;
+      background:rgba(255,255,255,.70);
+      border:1px solid rgba(43,43,43,.10);
+      border-radius:999px;
+      padding:10px 12px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.10);
+      display:flex; gap:10px; align-items:center;
+    }
+    .search{
+      border:none; outline:none;
+      background:transparent;
+      font-size:13px;
+      width:260px;
+    }
+
+    /* Pan/Zoom surface */
+    .surface{
+      position:absolute; inset:0;
+      cursor:grab;
+    }
+    .surface:active{ cursor:grabbing; }
+
+    .world{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform: translate(-50%,-50%) scale(1);
+      transform-origin: 0 0;
+      width:1400px;
+      height:900px;
+    }
+
+    /* Connections (SVG) */
+    svg.lines{
+      position:absolute; inset:0;
+      overflow:visible;
+      pointer-events:none;
+    }
+    .line{
+      stroke: rgba(46,58,47,.25);
+      stroke-width: 2.2;
+      fill:none;
+    }
+    .line.gold{
+      stroke: rgba(201,168,106,.65);
+      stroke-width: 2.6;
+    }
+
+    /* Nodes */
+    .node{
+      position:absolute;
+      width:120px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+    .avatar{
+      width:74px;height:74px;border-radius:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.6));
+      border:1px solid rgba(43,43,43,.12);
+      box-shadow: 0 14px 28px rgba(0,0,0,.12);
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .avatar:before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(22px 22px at 30% 25%, rgba(201,168,106,.55), transparent 70%),
+        radial-gradient(28px 28px at 70% 75%, rgba(46,58,47,.40), transparent 70%);
+      opacity:.85;
+    }
+    .avatar span{
+      position:relative;
+      font-weight:750;
+      color:rgba(43,43,43,.80);
+      letter-spacing:.5px;
+    }
+
+    .node .name{
+      font-size:12.5px;
+      font-weight:700;
+      text-align:center;
+      line-height:1.15;
+    }
+    .node .years{
+      font-size:11.5px;
+      color:var(--muted);
+      text-align:center;
+    }
+    .node .tag{
+      font-size:10.5px;
+      color:var(--olive);
+      background: rgba(46,58,47,.08);
+      border:1px solid rgba(46,58,47,.12);
+      padding:3px 8px;
+      border-radius:999px;
+    }
+
+    .node button{
+      margin-top:2px;
+      border:none;
+      background: transparent;
+      color: rgba(46,58,47,.95);
+      font-size:11.5px;
+      cursor:pointer;
+      text-decoration: underline;
+      opacity:.9;
+    }
+    .node button:hover{ opacity:1; }
+
+    /* ====== Drawer (Profile) ====== */
+    .drawer{
+      position:absolute;
+      top:0; right:-420px;
+      width:420px;
+      height:100%;
+      background: rgba(255,255,255,.82);
+      border-left:1px solid rgba(43,43,43,.10);
+      backdrop-filter: blur(12px);
+      box-shadow: -18px 0 40px rgba(0,0,0,.14);
+      transition: right .25s ease;
+      z-index:20;
+      display:flex;
+      flex-direction:column;
+    }
+    .drawer.open{ right:0; }
+
+    .drawerHead{
+      padding:16px;
+      border-bottom:1px solid rgba(43,43,43,.10);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .drawerHead h3{
+      margin:0; font-size:14px; letter-spacing:.3px;
+    }
+    .x{
+      width:38px;height:38px;border-radius:12px;
+      border:1px solid rgba(43,43,43,.12);
+      background: rgba(255,255,255,.75);
+      cursor:pointer;
+    }
+    .x:hover{ border-color: rgba(201,168,106,.75); }
+
+    .drawerBody{
+      padding:16px;
+      overflow:auto;
+    }
+
+    .profileHero{
+      display:flex; gap:12px; align-items:center;
+      padding:12px;
+      border-radius: 18px;
+      border:1px solid rgba(43,43,43,.10);
+      background: rgba(255,255,255,.75);
+    }
+    .phAvatar{
+      width:68px;height:68px;border-radius:22px;
+      border:1px solid rgba(43,43,43,.12);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(201,168,106,.55), transparent 65%),
+        radial-gradient(circle at 70% 75%, rgba(46,58,47,.35), transparent 65%),
+        linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.65));
+      display:grid; place-items:center;
+      box-shadow: 0 14px 30px rgba(0,0,0,.10);
+    }
+    .phAvatar b{font-size:18px;color:rgba(43,43,43,.80)}
+    .meta .n{font-weight:800;font-size:14px}
+    .meta .m{color:var(--muted);font-size:12px;margin-top:4px}
+
+    .drawerGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .tile{
+      padding:12px;
+      border-radius: 16px;
+      border:1px solid rgba(43,43,43,.10);
+      background: rgba(255,255,255,.72);
+    }
+    .tile .k{font-size:11px;color:var(--muted)}
+    .tile .v{margin-top:6px;font-weight:750;font-size:13px}
+
+    .story{
+      margin-top:12px;
+      padding:12px;
+      border-radius: 16px;
+      border:1px solid rgba(43,43,43,.10);
+      background: rgba(255,255,255,.72);
+      color:rgba(43,43,43,.86);
+      line-height:1.45;
+      font-size:12.5px;
+    }
+
+    .drawerActions{
+      display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;
+    }
+    .drawerActions .btn{ border-radius:14px; padding:10px 12px; }
+
+    /* ====== Modal (Recuerdos) ====== */
+    .modal{
+      position:absolute; inset:0;
+      background: rgba(0,0,0,.25);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:30;
+    }
+    .modal.show{ display:flex; }
+    .modalCard{
+      width:min(860px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      overflow:auto;
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(43,43,43,.10);
+      border-radius: 22px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.25);
+      backdrop-filter: blur(12px);
+    }
+    .modalHead{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(43,43,43,.10);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .modalHead h3{margin:0;font-size:14px}
+    .timeline{
+      padding:16px;
+      display:grid;
+      gap:12px;
+    }
+    .event{
+      padding:12px;
+      border:1px solid rgba(43,43,43,.10);
+      background: rgba(255,255,255,.75);
+      border-radius: 18px;
+      display:grid;
+      gap:6px;
+    }
+    .event .dt{font-size:11px;color:var(--muted)}
+    .event .tt{font-weight:800;font-size:13px}
+    .event .ds{font-size:12.5px;color:rgba(43,43,43,.85);line-height:1.45}
+
+    /* Mobile */
+    @media (max-width: 960px){
+      main{ grid-template-columns: 1fr; }
+      .side{ display:none; }
+      .drawer{ width:100%; right:-100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Árbol de Vida</h1>
+          <p>Tu historia. Tu familia. Tu legado.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="chip" id="statusChip">Modo Árbol</div>
+        <button class="btn" id="btnRecuerdos">📖 Recuerdos</button>
+        <button class="btn primary" id="btnAdd">➕ Agregar familiar</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="side">
+        <div class="card">
+          <div class="hero">
+            <div class="treeMark" aria-hidden="true"></div>
+            <div>
+              <h2>Centro de Control</h2>
+              <small>Diseño premium, cero ruido. Lo importante: conexiones, historia y legado.</small>
+            </div>
+          </div>
+
+          <div class="gridBtns">
+            <div class="module" id="goTree">
+              <div class="t">Explorar Árbol</div>
+              <div class="d">Mapa interactivo con zoom y movimiento.</div>
+            </div>
+            <div class="module" id="goProfile">
+              <div class="t">Perfil rápido</div>
+              <div class="d">Abrir el panel de una persona.</div>
+            </div>
+            <div class="module" id="goExport">
+              <div class="t">Exportar</div>
+              <div class="d">PDF / Imagen (mock ahora).</div>
+            </div>
+            <div class="module" id="goSettings">
+              <div class="t">Configuración</div>
+              <div class="d">Tema, privacidad, respaldo.</div>
+            </div>
+          </div>
+
+          <div class="sep"></div>
+          <div class="hint">
+            <b>Gestos:</b> arrastra para mover, rueda para zoom.
+            <br/>Atajos: <span class="kbd">+</span> / <span class="kbd">-</span> para zoom, <span class="kbd">0</span> para reset.
+          </div>
+        </div>
+      </aside>
+
+      <section class="canvasWrap">
+        <div class="canvasTopbar">
+          <div class="left">
+            <div class="pill">
+              🔎 <input class="search" id="search" placeholder="Buscar (nombre)..." />
+            </div>
+          </div>
+          <div class="right">
+            <button class="btn" id="zoomOut">➖</button>
+            <button class="btn" id="zoomIn">➕</button>
+            <button class="btn" id="reset">🎯</button>
+          </div>
+        </div>
+
+        <div class="surface" id="surface" title="Arrastra para mover. Rueda para zoom.">
+          <div class="world" id="world">
+            <svg class="lines" id="lines" width="1400" height="900"></svg>
+            <div id="nodes"></div>
+          </div>
+        </div>
+
+        <!-- Drawer -->
+        <aside class="drawer" id="drawer" aria-hidden="true">
+          <div class="drawerHead">
+            <h3>Perfil</h3>
+            <button class="x" id="closeDrawer">✕</button>
+          </div>
+          <div class="drawerBody" id="drawerBody"></div>
+        </aside>
+
+        <!-- Modal recuerdos -->
+        <div class="modal" id="modal">
+          <div class="modalCard">
+            <div class="modalHead">
+              <h3>Recuerdos (Timeline)</h3>
+              <button class="x" id="closeModal">✕</button>
+            </div>
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ============================
+    // Data demo (se reemplaza por DB luego)
+    // ============================
+    const people = [
+      // Generación arriba (abuelos)
+      { id:"gpa1", name:"Abuelo Manuel", years:"1934–2012", role:"Abuelo", x:420, y:120, story:"Hizo familia con trabajo duro y humor seco. El CEO de la paciencia." },
+      { id:"gma1", name:"Abuela Lydia", years:"1938–2021", role:"Abuela", x:680, y:120, story:"Amor puro y verdadero. La raíz emocional del árbol." },
+
+      // Padres
+      { id:"dad", name:"Papá", years:"1961–", role:"Padre", x:520, y:280, story:"Siempre resolviendo. Mentalidad de ejecución." },
+      { id:"mom", name:"Mamá", years:"1965–", role:"Madre", x:760, y:280, story:"Orden, corazón y visión a futuro. Operaciones impecables." },
+
+      // Tú (centro)
+      { id:"me", name:"Tú", years:"1990–", role:"Centro", x:640, y:460, story:"El nodo estratégico: conecta pasado con futuro." },
+
+      // Hijos
+      { id:"ch1", name:"Hijo 1", years:"2010–", role:"Hijo", x:520, y:650, story:"Energía, curiosidad, potencia." },
+      { id:"ch2", name:"Hija 2", years:"2014–", role:"Hija", x:760, y:650, story:"Creatividad y carácter. Liderazgo en construcción." },
+
+      // Nieta / futuro (ejemplo)
+      { id:"gd1", name:"Nieta (futuro)", years:"—", role:"Legado", x:640, y:800, story:"La siguiente rama. El futuro no se improvisa: se diseña." }
+    ];
+
+    const relations = [
+      // abuelos -> padres
+      ["gpa1","dad"], ["gma1","dad"],
+      ["gpa1","mom"], ["gma1","mom"],
+
+      // padres -> tú
+      ["dad","me"], ["mom","me"],
+
+      // tú -> hijos
+      ["me","ch1"], ["me","ch2"],
+
+      // hijos -> nieta
+      ["ch2","gd1"]
+    ];
+
+    const recuerdos = [
+      { date:"2001-08-12", title:"Foto familiar", desc:"Ese día se quedó guardado el 'nosotros'. La evidencia de que sí se pudo." },
+      { date:"2010-05-03", title:"Nueva generación", desc:"Cuando el árbol dejó de ser memoria y se convirtió en futuro." },
+      { date:"2021-02-18", title:"Legado emocional", desc:"Hay personas que no se van: se quedan operando desde el corazón." }
+    ];
+
+    // ============================
+    // Render nodes + lines
+    // ============================
+    const nodesEl = document.getElementById("nodes");
+    const linesEl = document.getElementById("lines");
+
+    function initials(name){
+      const parts = name.replace(/\(.*?\)/g,"").trim().split(/\s+/);
+      const a = (parts[0]||"").charAt(0);
+      const b = (parts[1]||"").charAt(0);
+      return (a+b).toUpperCase();
+    }
+
+    function render(){
+      nodesEl.innerHTML = "";
+      linesEl.innerHTML = "";
+
+      // Lines
+      for(const [a,b] of relations){
+        const A = people.find(p=>p.id===a);
+        const B = people.find(p=>p.id===b);
+        if(!A || !B) continue;
+
+        const ax = A.x + 60; // node center approx
+        const ay = A.y + 45;
+        const bx = B.x + 60;
+        const by = B.y + 45;
+
+        const midY = (ay + by) / 2;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+        const d = `M ${ax} ${ay} C ${ax} ${midY}, ${bx} ${midY}, ${bx} ${by}`;
+        path.setAttribute("d", d);
+        path.setAttribute("class", (a==="me" || b==="me") ? "line gold" : "line");
+        linesEl.appendChild(path);
+      }
+
+      // Nodes
+      for(const p of people){
+        const node = document.createElement("div");
+        node.className = "node";
+        node.style.left = p.x + "px";
+        node.style.top  = p.y + "px";
+        node.dataset.id = p.id;
+
+        node.innerHTML = `
+          <div class="avatar" role="button" aria-label="Abrir perfil de ${p.name}">
+            <span>${initials(p.name)}</span>
+          </div>
+          <div class="name">${p.name}</div>
+          <div class="years">${p.years}</div>
+          <div class="tag">${p.role}</div>
+          <button type="button">Ver perfil</button>
+        `;
+
+        node.querySelector(".avatar").addEventListener("click", ()=>openProfile(p.id));
+        node.querySelector("button").addEventListener("click", ()=>openProfile(p.id));
+        nodesEl.appendChild(node);
+      }
+    }
+
+    // ============================
+    // Drawer profile
+    // ============================
+    const drawer = document.getElementById("drawer");
+    const drawerBody = document.getElementById("drawerBody");
+
+    function openProfile(id){
+      const p = people.find(x=>x.id===id);
+      if(!p) return;
+
+      drawerBody.innerHTML = `
+        <div class="profileHero">
+          <div class="phAvatar"><b>${initials(p.name)}</b></div>
+          <div class="meta">
+            <div class="n">${p.name}</div>
+            <div class="m">${p.role} • ${p.years}</div>
+          </div>
+        </div>
+
+        <div class="drawerGrid">
+          <div class="tile"><div class="k">Relaciones</div><div class="v">${countLinks(p.id)} conexiones</div></div>
+          <div class="tile"><div class="k">Estado</div><div class="v">Privado</div></div>
+          <div class="tile"><div class="k">Fotos</div><div class="v">—</div></div>
+          <div class="tile"><div class="k">Audios</div><div class="v">—</div></div>
+        </div>
+
+        <div class="story">
+          ${escapeHtml(p.story || "Sin historia todavía. Aquí es donde la app se vuelve legado: escribe, graba, guarda.")}
+        </div>
+
+        <div class="drawerActions">
+          <button class="btn primary" id="addRecuerdo">➕ Añadir recuerdo</button>
+          <button class="btn" id="linkFamily">🧬 Editar relaciones</button>
+          <button class="btn" id="exportOne">📄 Exportar perfil</button>
+        </div>
+
+        <div class="hint" style="margin-top:12px">
+          Tip: esto luego se conecta a Firebase/SQLite. Hoy es demo; mañana es producto.
+        </div>
+      `;
+
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden","false");
+
+      // mock actions
+      drawerBody.querySelector("#addRecuerdo").onclick = ()=>toast("Acción: Añadir recuerdo (pendiente de backend).");
+      drawerBody.querySelector("#linkFamily").onclick  = ()=>toast("Acción: Editar relaciones (pendiente).");
+      drawerBody.querySelector("#exportOne").onclick   = ()=>toast("Acción: Exportar perfil (pendiente).");
+    }
+
+    function countLinks(id){
+      return relations.filter(([a,b])=>a===id || b===id).length;
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[s]));
+    }
+
+    document.getElementById("closeDrawer").addEventListener("click", ()=>{
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden","true");
+    });
+
+    // ============================
+    // Modal recuerdos
+    // ============================
+    const modal = document.getElementById("modal");
+    const timeline = document.getElementById("timeline");
+
+    function openRecuerdos(){
+      timeline.innerHTML = recuerdos.map(r => `
+        <div class="event">
+          <div class="dt">${r.date}</div>
+          <div class="tt">${escapeHtml(r.title)}</div>
+          <div class="ds">${escapeHtml(r.desc)}</div>
+        </div>
+      `).join("");
+      modal.classList.add("show");
+    }
+
+    document.getElementById("btnRecuerdos").onclick = openRecuerdos;
+    document.getElementById("closeModal").onclick = ()=>modal.classList.remove("show");
+    modal.addEventListener("click", (e)=>{ if(e.target === modal) modal.classList.remove("show"); });
+
+    // ============================
+    // Pan & Zoom (smooth, product-grade)
+    // ============================
+    const surface = document.getElementById("surface");
+    const world = document.getElementById("world");
+
+    let scale = 1;
+    let tx = -700; // initial world translate (centered-ish)
+    let ty = -450;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    function applyTransform(){
+      world.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    }
+
+    surface.addEventListener("pointerdown", (e)=>{
+      dragging = true;
+      surface.setPointerCapture(e.pointerId);
+      lastX = e.clientX; lastY = e.clientY;
+    });
+
+    surface.addEventListener("pointermove", (e)=>{
+      if(!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      tx += dx;
+      ty += dy;
+      lastX = e.clientX; lastY = e.clientY;
+      applyTransform();
+    });
+
+    surface.addEventListener("pointerup", ()=>{
+      dragging = false;
+    });
+
+    // Wheel zoom (centered at cursor)
+    surface.addEventListener("wheel", (e)=>{
+      e.preventDefault();
+      const rect = surface.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+
+      const prevScale = scale;
+      const delta = Math.sign(e.deltaY) * -0.08; // invert wheel feel
+      scale = clamp(scale + delta, 0.55, 1.85);
+
+      // Adjust translate to zoom around cursor
+      const k = scale / prevScale;
+      tx = cx - (cx - tx) * k;
+      ty = cy - (cy - ty) * k;
+
+      applyTransform();
+    }, { passive:false });
+
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+    // Zoom buttons / shortcuts
+    document.getElementById("zoomIn").onclick = ()=>{ scale = clamp(scale + 0.12, 0.55, 1.85); applyTransform(); };
+    document.getElementById("zoomOut").onclick = ()=>{ scale = clamp(scale - 0.12, 0.55, 1.85); applyTransform(); };
+    document.getElementById("reset").onclick = ()=>{ scale=1; tx=-700; ty=-450; applyTransform(); };
+
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "+"){ scale = clamp(scale + 0.12, 0.55, 1.85); applyTransform(); }
+      if(e.key === "-"){ scale = clamp(scale - 0.12, 0.55, 1.85); applyTransform(); }
+      if(e.key === "0"){ scale=1; tx=-700; ty=-450; applyTransform(); }
+      if(e.key === "Escape"){ modal.classList.remove("show"); drawer.classList.remove("open"); }
+    });
+
+    // ============================
+    // Search
+    // ============================
+    const search = document.getElementById("search");
+    search.addEventListener("input", ()=>{
+      const q = search.value.trim().toLowerCase();
+      const all = Array.from(document.querySelectorAll(".node"));
+      all.forEach(n=>{
+        const p = people.find(x=>x.id===n.dataset.id);
+        const ok = !q || (p && p.name.toLowerCase().includes(q));
+        n.style.opacity = ok ? "1" : ".18";
+        n.style.filter = ok ? "none" : "grayscale(1)";
+      });
+    });
+
+    // ============================
+    // Left panel mock buttons
+    // ============================
+    document.getElementById("goTree").onclick = ()=>toast("Listo: estás en modo Árbol.");
+    document.getElementById("goProfile").onclick = ()=>openProfile("me");
+    document.getElementById("goExport").onclick = ()=>toast("Exportar PDF/Imagen: siguiente fase.");
+    document.getElementById("goSettings").onclick = ()=>toast("Configuración: siguiente fase.");
+    document.getElementById("btnAdd").onclick = ()=>toast("Agregar familiar: form modal en la siguiente iteración.");
+
+    // ============================
+    // Micro-toast
+    // ============================
+    let toastTimer = null;
+    function toast(msg){
+      clearTimeout(toastTimer);
+      let el = document.getElementById("toast");
+      if(!el){
+        el = document.createElement("div");
+        el.id="toast";
+        el.style.position="absolute";
+        el.style.left="50%";
+        el.style.bottom="18px";
+        el.style.transform="translateX(-50%)";
+        el.style.background="rgba(255,255,255,.86)";
+        el.style.border="1px solid rgba(43,43,43,.12)";
+        el.style.backdropFilter="blur(10px)";
+        el.style.padding="10px 12px";
+        el.style.borderRadius="999px";
+        el.style.boxShadow="0 18px 40px rgba(0,0,0,.15)";
+        el.style.fontSize="13px";
+        el.style.zIndex="99";
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity="1";
+      toastTimer = setTimeout(()=>{ el.style.opacity="0"; }, 2200);
+    }
+
+    // Boot
+    render();
+    applyTransform();
+  </script>
+</body>
+</html>
